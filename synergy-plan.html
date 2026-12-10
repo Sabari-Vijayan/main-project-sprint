@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drug synergy project: 4-week plan</title>
+<meta name="claude:search" content="An interactive four-week task tracker for a three-person final-year machine learning project on explainable drug combination synergy prediction with XGBoost and SHAP. Filter tasks by team member or milestone gate, expand requirements and expected outcomes, and tick tasks off with saved progress. Similar to a project board or sprint planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f7f3;--ink:#111;--mu:#5d5d57;--red:#e4372c;--gh:rgba(228,55,44,.6);--vivek:#0f9f8f;--sabari:#5b4bd6;--visakh:#e09a0e;--warn:#9a6a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--ink:#f3f1ea;--mu:#a6a49b;--red:#ff5a4d;--gh:rgba(255,90,77,.55);--warn:#f2c14e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--ink:#f3f1ea;--mu:#a6a49b;--red:#ff5a4d;--gh:rgba(255,90,77,.55);--warn:#f2c14e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 64px}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:18px 0;border-bottom:2px solid var(--ink);font-weight:700}
+.top span:last-child{color:var(--mu);font-weight:500}
+.hero{padding:56px 0 8px}
+h1{font-size:clamp(2.6rem,9vw,6.2rem);line-height:.95;letter-spacing:-.045em;font-weight:800;margin:0 0 22px;max-width:11em}
+p{margin:0}
+.lead{font-size:clamp(1.1rem,2.3vw,1.45rem);max-width:30em}
+.total{font-size:clamp(1.3rem,3vw,2rem);font-weight:700;margin:30px 0 12px;letter-spacing:-.02em}
+.prog{height:44px;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;transition:width .4s;background-color:var(--bg);background-image:linear-gradient(90deg,var(--gh) 50%,transparent 50%),linear-gradient(var(--gh) 50%,transparent 50%);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.pill{display:flex;gap:8px;align-items:center;border:2px solid var(--ink);background:transparent;border-radius:999px;padding:6px 16px;font-weight:600}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pill sup{font-size:.7rem;opacity:.75}
+i[data-w]{width:10px;height:10px;border-radius:50%;display:inline-block}
+i[data-w=vivek]{background:var(--vivek)}i[data-w=sabari]{background:var(--sabari)}i[data-w=visakh]{background:var(--visakh)}
+.cols{display:grid;grid-template-columns:230px 1fr;gap:44px;margin-top:48px;align-items:start}
+.idx{position:sticky;top:16px}
+.idx h2{font-size:1rem;margin:0 0 8px;font-weight:600;color:var(--mu)}
+ul{list-style:none;margin:0;padding:0}
+.ix{width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:6px;text-align:left;background:none;border:0;border-top:2px solid var(--ink);padding:10px 8px;font-weight:700}
+.ix[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ix .no{color:var(--red);font-weight:800}
+.ix small{display:block;font-weight:500;opacity:.7;font-size:.82rem}
+.opts{border-top:2px solid var(--ink);padding-top:12px;display:grid;gap:8px;font-size:.92rem}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.link{background:none;border:0;padding:0;text-align:left;text-decoration:underline;color:var(--mu)}
+.grp{margin-bottom:56px}
+.gh{display:flex;gap:18px;align-items:flex-start;margin-bottom:14px}
+.big{font-size:clamp(3rem,8vw,5.2rem);font-weight:800;line-height:.9;letter-spacing:-.05em;color:var(--red)}
+.gh h2{font-size:clamp(1.6rem,4vw,2.4rem);margin:0;letter-spacing:-.03em;line-height:1}
+.gh p{color:var(--mu);margin-top:8px;max-width:34em}
+.t{display:grid;grid-template-columns:64px 1fr auto;gap:16px;padding:16px 0;border-top:2px solid var(--ink);align-items:start}
+.dy{text-align:center;line-height:1}
+.dy b{display:block;font-size:2rem;font-weight:800;letter-spacing:-.04em}
+.dy span{font-size:.8rem;font-weight:600;color:var(--mu)}
+.tt{background:none;border:0;padding:0;text-align:left;font-size:1.2rem;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.tt::after{content:" +";color:var(--red)}
+.tt[aria-expanded=true]::after{content:" \2212"}
+.t.d .tt{text-decoration:line-through;opacity:.5}
+.mt{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:.88rem}
+.pl{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.ds{color:var(--mu)}.ds.bad{color:var(--red);font-weight:700}.ds.warn{color:var(--warn);font-weight:700}.ds.ok{font-weight:700}
+.dt{margin-top:12px;padding:14px 16px;border:2px dashed var(--ink);border-radius:14px;font-size:.95rem}
+.dt p+p{margin-top:6px}
+.ck{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;font-size:.9rem}
+.ck input{width:24px;height:24px;accent-color:var(--red);cursor:pointer}
+.empty{padding:30px 0;color:var(--mu);border-top:2px solid var(--ink)}
+.rules h2{font-size:clamp(1.8rem,5vw,3rem);letter-spacing:-.03em;margin:30px 0 16px}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.rg div{border:2px solid var(--ink);border-radius:18px 6px 18px 6px;padding:16px}
+.rg b{display:block;font-size:1.15rem;margin-bottom:4px}
+.rg p{font-size:.95rem;color:var(--mu)}
+footer{margin-top:40px;padding-top:14px;border-top:2px solid var(--ink);color:var(--mu);font-size:.88rem}
+@media (max-width:760px){.cols{grid-template-columns:1fr;gap:28px}.idx{position:static}.t{grid-template-columns:52px 1fr}.ck{grid-column:2}.hero{padding-top:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span>drug synergy project</span><span>10 Dec 2026 to 7 Jan 2027</span></div>
+<header class="hero">
+<h1>explainable drug synergy in four weeks.</h1>
+<p class="lead">Three makers, one XGBoost model, SHAP to explain it. Tick tasks as you finish them. Your ticks are saved in this browser.</p>
+<p class="total" id="total"></p>
+<div class="prog" id="prog" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="24"><div class="fill" id="fill"></div></div>
+<div class="pills" id="who"></div>
+</header>
+<div class="cols">
+<nav class="idx" aria-label="Gates"><h2>index</h2><ul id="index"></ul>
+<div class="opts"><label><input type="checkbox" id="hide"> hide finished tasks</label><button class="link" id="clear">Clear all ticks</button></div></nav>
+<div id="list"></div>
+</div>
+<section class="rules">
+<h2>keep us honest.</h2>
+<div class="rg">
+<div><b>Cadence</b><p>A 15-minute sync every day, one shared board, feature branches merged by pull request. 25 Dec and New Year stay light on purpose.</p></div>
+<div><b>Leakage</b><p>The same drug pair in training and test, or A+B versus B+A, inflates scores. Examiners tend to probe this, so use at least one stricter split.</p></div>
+<div><b>Priorities</b><p>Must: data pipeline, baseline plus XGBoost, one strict split, global and local SHAP, the report. Should: ablations, stability check, Streamlit demo. Could: extra synergy scores, online deployment.</p></div>
+<div><b>Fallback</b><p>If UniSyn is unusable by 12 Dec, switch to an O’Neil subset (about 23,000 records, 38 drugs, 39 cell lines). It is small enough to finish comfortably.</p></div>
+</div>
+</section>
+<footer>Framed as computational research support and screening, not clinical treatment advice.</footer>
+</div>
+<script>
+const K="synergy-plan-v1";
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const P={vivek:{n:"Vivek",r:"Data and features"},sabari:{n:"Sabari",r:"Lead, modelling and evaluation"},visakh:{n:"Visakh",r:"Explainability and demo"}};
+const G=[
+{k:"A",d:"2026-12-16",s:"Repo ready, features v1 built, baseline and XGBoost run end to end, demo app runs on a dummy model."},
+{k:"B",d:"2026-12-23",s:"Data frozen (features v2), tuned XGBoost, global SHAP plots."},
+{k:"C",d:"2026-12-30",s:"Results freeze: no new experiments, numbers and figures final, demo feature-complete."},
+{k:"D",d:"2027-01-03",s:"Full report draft complete."},
+{k:"Final",d:"2027-01-07",s:"Slides final, demo rehearsed, clean-machine test passed, submitted."}];
+const T=[
+{id:"V1",w:"vivek",t:"Audit the UniSyn dataset",d:"2026-12-12",r:"Zenodo access, pandas.",o:"Audit notebook, one-page data card, target synergy score chosen."},
+{id:"V2",w:"vivek",t:"Build the preprocessing pipeline",d:"2026-12-16",r:"V1 done.",o:"features_v1.parquet and a data dictionary. This unblocks Gate A."},
+{id:"V3",w:"vivek",t:"Engineer drug features",d:"2026-12-18",r:"RDKit, SMILES available.",o:"features/drugs.py. Pair (A,B) and (B,A) give identical features, covered by a unit test."},
+{id:"V4",w:"vivek",t:"Engineer genomic features",d:"2026-12-19",r:"Keep gene names for SHAP. Fit scaling on training data only.",o:"features/cells.py and a reduced expression matrix."},
+{id:"V5",w:"vivek",t:"Freeze the final feature set",d:"2026-12-23",r:"Feature list agreed with Sabari and Visakh.",o:"features_v2.parquet and feature_metadata.csv mapping each feature to drug A, drug B or cell-line gene."},
+{id:"V6",w:"vivek",t:"EDA and leakage checks",d:"2026-12-28",r:"None.",o:"Report-ready EDA plots, a leakage checklist, extra splits when Sabari asks."},
+{id:"V7",w:"vivek",t:"Write the data chapters",d:"2027-01-02",r:"Frozen results.",o:"Dataset, preprocessing, feature engineering and testing chapters, plus the data dictionary appendix."},
+{id:"V8",w:"vivek",t:"Run tests and rehearse",d:"2027-01-06",r:"Working repo.",o:"Passing unit and data-validation tests and a test report."},
+{id:"S1",w:"sabari",t:"Set up the repo and data contract",d:"2026-12-11",r:"Python 3.10+, xgboost, shap, rdkit, scikit-learn, optuna, streamlit, pyarrow.",o:"Repo with README and requirements.txt. Contract for the columns Vivek delivers and the model interface Visakh uses."},
+{id:"S2",w:"sabari",t:"Define the evaluation protocol",d:"2026-12-13",r:"V1 audit. Use UniSyn’s own splits if provided.",o:"evaluate.py with MAE, RMSE, R², Pearson and Spearman. A random split plus at least one stricter split (unseen combination, drug or cell line)."},
+{id:"S3",w:"sabari",t:"Baselines and first XGBoost",d:"2026-12-16",r:"features_v1.",o:"Results table v1 and the end-to-end skeleton."},
+{id:"S4",w:"sabari",t:"Tune XGBoost",d:"2026-12-22",r:"features_v2 (v1 until it lands).",o:"Cross-validation, early stopping, several seeds. Saved model, tuning log and the RQ1 table (mean ± std)."},
+{id:"S5",w:"sabari",t:"Ablations and error analysis",d:"2026-12-27",r:"Tuned model.",o:"Chemistry-only, genomics-only and combined runs, plus residual and per-group error plots for RQ4."},
+{id:"S6",w:"sabari",t:"Freeze results",d:"2026-12-30",r:"S5 done.",o:"Final model artifact and run_all.sh that reproduces everything with one command."},
+{id:"S7",w:"sabari",t:"Write modelling chapters and integrate the report",d:"2027-01-03",r:"All frozen results.",o:"Methodology, experiments, RQ1 and RQ4, discussion, limitations, ethics. Full report and slides assembled."},
+{id:"S8",w:"sabari",t:"Final QA",d:"2027-01-06",r:"Everything else done.",o:"A fresh-clone run passes. Viva Q&amp;A sheet for all three."},
+{id:"K1",w:"visakh",t:"Build the SHAP module on a toy model",d:"2026-12-13",r:"None. No real data needed yet.",o:"explain.py with global summary and local waterfall plots."},
+{id:"K2",w:"visakh",t:"Streamlit skeleton with a dummy predictor",d:"2026-12-16",r:"Data contract from S1.",o:"App where you pick Drug A, Drug B and a cell line and see a score with its explanation. Wireframes included."},
+{id:"K3",w:"visakh",t:"Global SHAP on the real model",d:"2026-12-22",r:"Tuned model v1 from Sabari (about 18 Dec).",o:"Beeswarm, bar chart, grouped importance (chemistry vs genomics) and dependence plots for RQ2."},
+{id:"K4",w:"visakh",t:"Local explanation case studies",d:"2026-12-26",r:"feature_metadata.csv.",o:"Six to eight cases: strong synergy, antagonism, near-additive, a confident wrong prediction. Findings stated as associations, not causes (RQ3)."},
+{id:"K5",w:"visakh",t:"Check explanation reliability",d:"2026-12-29",r:"S5 ablations.",o:"SHAP stability across seeds and folds, and agreement with gain importance and the ablations."},
+{id:"K6",w:"visakh",t:"Finalise the demo",d:"2027-01-01",r:"Final model.",o:"Input validation, caching, clear errors, a two-minute backup recording and a “research support, not clinical advice” notice."},
+{id:"K7",w:"visakh",t:"Write explainability chapters and slides",d:"2027-01-03",r:"Frozen results.",o:"Explainability method, RQ2 and RQ3 results, demo design, and matching slides."},
+{id:"K8",w:"visakh",t:"Rehearse the demo",d:"2027-01-06",r:"None.",o:"A smooth five-minute demo with a plan for live failures."}];
+const $=s=>document.querySelector(s);
+const day=i=>{const[a,b,c]=i.split("-").map(Number);return new Date(a,b-1,c)};
+const fmt=i=>{const x=day(i);return x.getDate()+" "+M[x.getMonth()]};
+const today=new Date();today.setHours(0,0,0,0);
+function load(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}}
+let done=load(),who=null,gate=null,open=new Set(),arm=false;
+function due(t){if(done[t.id])return{x:"Done",c:"ok"};const n=Math.round((day(t.d)-today)/864e5),u=Math.abs(n)==1?" day":" days";
+if(n<0)return{x:Math.abs(n)+u+" overdue",c:"bad"};if(n==0)return{x:"Due today",c:"warn"};return{x:"Due in "+n+u,c:""}}
+function render(){
+const n=T.filter(t=>done[t.id]).length;
+$("#total").innerHTML=n+" of "+T.length+" tasks done. "+(T.length-n)+" to go before 7 Jan.";
+$("#fill").style.width=(n/T.length*100)+"%";$("#prog").setAttribute("aria-valuenow",n);
+const sel=T.filter(t=>!who||t.w==who);
+$("#who").innerHTML=[["all","everyone"]].concat(Object.keys(P).map(w=>[w,P[w].n.toLowerCase()])).map(([w,l])=>{const a=w=="all"?T:T.filter(t=>t.w==w),b=a.filter(t=>done[t.id]).length;
+return `<button class="pill" data-who="${w}" aria-pressed="${(who||"all")==w}">${w!="all"?`<i data-w="${w}"></i>`:""}${l}<sup>${b}/${a.length}</sup></button>`}).join("");
+$("#index").innerHTML=G.map((g,i)=>{const pv=i?G[i-1].d:"0000",a=sel.filter(t=>t.d>pv&&t.d<=g.d),b=a.filter(t=>done[t.id]).length;
+return `<li><button class="ix" data-gate="${g.k}" aria-pressed="${gate==g.k}"><span class="no">0${i+1}</span><span>gate ${g.k.toLowerCase()}<small>${fmt(g.d)}</small></span><span>${b}/${a.length}</span></button></li>`}).join("");
+const hide=$("#hide").checked;let h="";
+G.forEach((g,i)=>{if(gate&&gate!=g.k)return;const pv=i?G[i-1].d:"0000";
+const all=sel.filter(t=>t.d>pv&&t.d<=g.d),rows=all.filter(t=>!(hide&&done[t.id]));if(!rows.length)return;
+h+=`<section class="grp"><div class="gh"><span class="big">0${i+1}</span><div><h2>gate ${g.k.toLowerCase()}, ${fmt(g.d)}</h2><p>${g.s}</p></div></div><ul>`;
+rows.forEach(t=>{const u=due(t),o=open.has(t.id),x=day(t.d);
+h+=`<li class="t ${done[t.id]?"d":""}"><div class="dy"><b>${x.getDate()}</b><span>${M[x.getMonth()]}</span></div><div><button class="tt" data-open="${t.id}" aria-expanded="${o}">${t.t}</button><div class="mt"><span class="pl"><i data-w="${t.w}"></i>${P[t.w].n}</span><span class="ds ${u.c}">${u.x}</span></div>${o?`<div class="dt"><p><b>Requirements:</b> ${t.r}</p><p><b>Expected outcome:</b> ${t.o}</p></div>`:""}</div><label class="ck"><input type="checkbox" data-id="${t.id}" ${done[t.id]?"checked":""} aria-label="Mark ${t.t} as done">done</label></li>`});
+h+=`</ul></section>`});
+$("#list").innerHTML=h||`<p class="empty">No tasks to show. Clear a filter or untick “hide finished tasks”.</p>`;
+$("#clear").textContent=arm?"Click again to clear every tick":"Clear all ticks";
+}
+document.addEventListener("click",ev=>{
+const w=ev.target.closest("[data-who]"),g=ev.target.closest("[data-gate]"),o=ev.target.closest("[data-open]");
+if(w){const v=w.dataset.who;who=v=="all"||who==v?null:v}
+else if(g){gate=gate==g.dataset.gate?null:g.dataset.gate}
+else if(o){const i=o.dataset.open;open.has(i)?open.delete(i):open.add(i)}
+else if(ev.target.id=="clear"){if(arm){done={};save();arm=false}else{arm=true;setTimeout(()=>{arm=false;render()},4000)}}
+else return;
+render()});
+document.addEventListener("change",ev=>{const i=ev.target.dataset&&ev.target.dataset.id;
+if(i){if(ev.target.checked)done[i]=1;else delete done[i];save();render()}
+else if(ev.target.id=="hide")render()});
+render();
+</script>
+</body>
+</html>
