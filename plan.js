@@ -1,5 +1,6 @@
 (() => {
   const STORAGE_KEY = "synergy-plan-v1";
+  const STATUS_KEY = "synergy-status-v1";
   const PEOPLE = {
     vivek: { name: "Vivek", role: "Explainability and demo", file: "vivek.html" },
     sabari: { name: "Sabari", role: "Report and integration", file: "sabari.html" },
@@ -13,6 +14,13 @@
     { id: "D", summary: "Full report draft complete." },
     { id: "Final", summary: "Slides final, demo rehearsed, clean-machine test passed, submitted." }
   ];
+  const GATE_SUMMARIES = {
+    A: "Shared foundations: source-data audit, data and model contracts, evaluation protocol, runnable baselines, and initial demo/explainability scaffolding.",
+    B: "Feature and model development: engineered and frozen features, tuned XGBoost, and first global SHAP results.",
+    C: "Analysis and results freeze: leakage checks, ablations, error analysis, local explanations, reliability review, and reproducible final results.",
+    D: "Communication and integration: complete report chapters, integrated report, and a feature-complete demo.",
+    Final: "Submission readiness: clean-environment checks, demo rehearsal, final slides, and verified submission package."
+  };
   const HANDOFFS = {
     V1: "Share the data card, chosen target and any quality blockers with Sabari, Shan and Vivek.",
     V2: "Give features_v1 and its schema to Shan for training and Vivek for the app contract.",
@@ -76,6 +84,16 @@
     catch { /* The checklist remains usable when storage is unavailable. */ }
   }
 
+  function readTaskStates() {
+    try { return JSON.parse(localStorage.getItem(STATUS_KEY)) || {}; }
+    catch { return {}; }
+  }
+
+  function writeTaskStates(states) {
+    try { localStorage.setItem(STATUS_KEY, JSON.stringify(states)); }
+    catch { /* Status controls remain usable when storage is unavailable. */ }
+  }
+
   function updateProgressUI(progress) {
     const complete = TASKS.filter(task => progress[task.id]).length;
     document.querySelectorAll("[data-progress-text]").forEach(el => {
@@ -112,6 +130,95 @@
     }
   }
 
+  function renderStatus(progress, taskStates) {
+    const roadmap = document.querySelector("#roadmap");
+    if (!roadmap) return;
+    const selectedGate = document.querySelector("#status-gate-filter")?.value || "all";
+    const selectedPerson = document.querySelector("#status-person-filter")?.value || "all";
+    const activeGate = roadmap.dataset.activeGate || "A";
+    const gates = MILESTONES.map((milestone, index) => {
+      const tasks = TASKS.filter(task => task.gate === milestone.id);
+      const complete = tasks.filter(task => progress[task.id]).length;
+      const state = complete === tasks.length ? "complete" : complete > 0 ? "started" : "not-started";
+      return `<button class="roadmap-stop" type="button" data-gate="${milestone.id}" data-state="${state}" aria-pressed="${activeGate === milestone.id}" aria-label="Checkpoint ${index + 1}, ${milestone.id}: ${complete} of ${tasks.length} tasks complete"><b>${milestone.id}</b><span>Checkpoint ${index + 1}</span><em>${complete} / ${tasks.length} complete</em></button>`;
+    }).join("");
+    roadmap.innerHTML = gates;
+
+    const active = MILESTONES.find(item => item.id === activeGate) || MILESTONES[0];
+    const gateTasks = TASKS.filter(task => task.gate === active.id);
+    const gateComplete = gateTasks.filter(task => progress[task.id]).length;
+    const detail = document.querySelector("#checkpoint-detail");
+    detail.innerHTML = `<h3>Checkpoint ${MILESTONES.indexOf(active) + 1}: ${active.id}</h3><p>${GATE_SUMMARIES[active.id]}</p><p>${active.summary}</p><p class="checkpoint-task-count">${gateComplete} of ${gateTasks.length} supporting tasks marked complete.</p>`;
+
+    const team = document.querySelector("#status-team");
+    team.innerHTML = Object.entries(PEOPLE).map(([id, person]) => {
+      const tasks = TASKS.filter(task => task.person === id);
+      const complete = tasks.filter(task => progress[task.id]).length;
+      const pct = tasks.length ? Math.round(complete / tasks.length * 100) : 0;
+      return `<article class="status-person" data-member="${id}"><div class="status-person-head"><h3>${person.name}</h3><span>${complete} of ${tasks.length} complete</span></div><p>${person.role}</p><div class="prog" role="progressbar" aria-label="${person.name} task completion" aria-valuemin="0" aria-valuemax="${tasks.length}" aria-valuenow="${complete}"><div class="fill" style="width:${pct}%"></div></div><a href="${person.file}">Review ${person.name}’s work page</a></article>`;
+    }).join("");
+
+    const gateFilter = document.querySelector("#status-gate-filter");
+    if (gateFilter && gateFilter.options.length === 1) {
+      gateFilter.innerHTML += MILESTONES.map(item => `<option value="${item.id}">Checkpoint ${item.id}</option>`).join("");
+    }
+    const openTasks = TASKS.filter(task => !progress[task.id]
+      && (selectedPerson === "all" || task.person === selectedPerson)
+      && (selectedGate === "all" || task.gate === selectedGate));
+    const list = document.querySelector("#status-tasks");
+    list.innerHTML = openTasks.length ? openTasks.map(task => {
+      const owner = PEOPLE[task.person];
+      const gateIndex = MILESTONES.findIndex(item => item.id === task.gate) + 1;
+      return `<details class="status-task"><summary><span class="task-check"><b>${task.gate}</b>checkpoint</span><span class="task-summary-title">${task.title}</span><span class="task-summary-meta">${owner.name} · ${owner.role}</span></summary><div class="status-task-body"><p><span class="gate-tag">Checkpoint ${gateIndex}: ${task.gate}</span></p><p><b>Start with:</b> ${task.start}</p><p><b>Done when:</b> ${task.done}</p><p><b>Then hand off to:</b> ${HANDOFFS[task.id]}</p><p><a href="${owner.file}#task-${task.id}">Open task on ${owner.name}’s work page</a></p></div></details>`;
+    }).join("") : `<p class="status-empty">No incomplete tasks match these filters. Choose another workstream or checkpoint to review more work.</p>`;
+
+    const total = TASKS.filter(task => progress[task.id]).length;
+    const ratio = document.querySelector("[data-status-ratio]");
+    if (ratio) ratio.textContent = `${total} / ${TASKS.length}`;
+
+    const chart = document.querySelector("#checkpoint-chart");
+    if (chart) {
+      const chartBars = MILESTONES.map((milestone, index) => {
+        const tasks = TASKS.filter(task => task.gate === milestone.id);
+        const complete = tasks.filter(task => progress[task.id]).length;
+        const pct = tasks.length ? Math.round(complete / tasks.length * 100) : 0;
+        const x = 72 + index * 128;
+        const barHeight = 130;
+        const doneHeight = barHeight * pct / 100;
+        const remainingHeight = barHeight - doneHeight;
+        const accessible = `Checkpoint ${milestone.id}: ${pct} percent complete, ${complete} of ${tasks.length} tasks`;
+        return `<g class="chart-bar" data-chart-gate="${milestone.id}" role="button" tabindex="0" aria-label="${accessible}" aria-pressed="${selectedGate === milestone.id}"><rect class="chart-hit" x="${x - 36}" y="20" width="82" height="190" rx="2"></rect><rect class="chart-remaining" x="${x}" y="30" width="44" height="${remainingHeight}"></rect><rect class="chart-complete" x="${x}" y="${30 + remainingHeight}" width="44" height="${doneHeight}"></rect><text class="chart-value" x="${x + 22}" y="20" text-anchor="middle">${pct}%</text><text class="chart-label" x="${x + 22}" y="185" text-anchor="middle">${milestone.id}</text><text class="chart-sub" x="${x + 22}" y="204" text-anchor="middle">${complete}/${tasks.length} done</text></g>`;
+      }).join("");
+      chart.innerHTML = `<svg viewBox="0 0 700 225" role="group" aria-label="Interactive task completion by checkpoint"><line class="chart-axis" x1="42" y1="160" x2="680" y2="160"></line><text class="chart-y-label" x="8" y="35">100%</text><text class="chart-y-label" x="17" y="162">0%</text>${chartBars}</svg><p class="chart-legend"><span class="legend-done"></span>Complete <span class="legend-open"></span>Not complete</p>`;
+    }
+
+    const dependencyMap = document.querySelector("#dependency-map");
+    if (dependencyMap) {
+      dependencyMap.innerHTML = `<div class="dependency-row"><article class="dependency-node data"><b>Data foundation</b><span>Audit · preprocessing · feature schema</span><button type="button" data-gate="A">Checkpoint A</button><button type="button" data-gate="B">Checkpoint B</button></article><span class="dependency-arrow" aria-hidden="true">→</span><article class="dependency-node model"><b>Evaluation &amp; modelling</b><span>Splits · baselines · tuned model · frozen results</span><button type="button" data-gate="A">Checkpoint A</button><button type="button" data-gate="C">Checkpoint C</button></article></div><div class="dependency-branch"><span aria-hidden="true">↙</span><span aria-hidden="true">↘</span></div><div class="dependency-row"><article class="dependency-node explain"><b>Explainability &amp; demo</b><span>SHAP studies · app integration · rehearsal</span><button type="button" data-gate="C">Checkpoint C</button><button type="button" data-gate="Final">Final</button></article><span class="dependency-arrow" aria-hidden="true">+</span><article class="dependency-node report"><b>Report &amp; submission</b><span>Chapters · integration · QA · slides</span><button type="button" data-gate="D">Checkpoint D</button><button type="button" data-gate="Final">Final</button></article></div>`;
+    }
+
+    const board = document.querySelector("#kanban-board");
+    if (board) {
+      const columns = [
+        ["planned", "Planned", "Not started yet"],
+        ["in-progress", "In progress", "Being worked on"],
+        ["blocked", "Blocked", "Needs coordination"],
+        ["done", "Done", "Marked complete"]
+      ];
+      board.innerHTML = columns.map(([state, title, hint]) => {
+        const cards = TASKS.filter(task => {
+          const actualState = progress[task.id] ? "done" : (taskStates[task.id] || "planned");
+          return actualState === state;
+        });
+        return `<section class="kanban-lane lane-${state}" aria-labelledby="lane-${state}"><header><h3 id="lane-${state}">${title}</h3><span>${cards.length}</span><p>${hint}</p></header><div class="kanban-cards">${cards.length ? cards.map(task => {
+          const state = progress[task.id] ? "done" : (taskStates[task.id] || "planned");
+          const owner = PEOPLE[task.person];
+          return `<article class="kanban-card" data-member="${task.person}"><p class="kanban-card-meta">${owner.name} <span>·</span> Checkpoint ${task.gate}</p><h4>${task.title}</h4><label>Task state<select data-board-status="${task.id}" aria-label="Set status for ${task.title}"><option value="planned" ${state === "planned" ? "selected" : ""}>Planned</option><option value="in-progress" ${state === "in-progress" ? "selected" : ""}>In progress</option><option value="blocked" ${state === "blocked" ? "selected" : ""}>Blocked</option><option value="done" ${state === "done" ? "selected" : ""}>Done</option></select></label><a href="${owner.file}#task-${task.id}">Task details</a></article>`;
+        }).join("") : `<p class="kanban-empty">No tasks here</p>`}</div></section>`;
+      }).join("");
+    }
+  }
+
   function renderWorkPage(progress) {
     const personId = document.body.dataset.person;
     const person = PEOPLE[personId];
@@ -133,8 +240,10 @@
   }
 
   let progress = readProgress();
+  let taskStates = readTaskStates();
   renderHome(progress);
   renderWorkPage(progress);
+  renderStatus(progress, taskStates);
   updateProgressUI(progress);
 
   document.addEventListener("change", event => {
@@ -144,10 +253,39 @@
     else delete progress[checkbox.dataset.task];
     writeProgress(progress);
     renderWorkPage(progress);
+    renderStatus(progress, taskStates);
     updateProgressUI(progress);
   });
 
   document.addEventListener("click", event => {
+    const gateButton = event.target.closest("[data-gate]");
+    if (gateButton && gateButton.closest("#roadmap")) {
+      const roadmap = document.querySelector("#roadmap");
+      roadmap.dataset.activeGate = gateButton.dataset.gate;
+      const gateFilter = document.querySelector("#status-gate-filter");
+      if (gateFilter) gateFilter.value = gateButton.dataset.gate;
+      renderStatus(progress, taskStates);
+      return;
+    }
+    const chartBar = event.target.closest("[data-chart-gate]");
+    if (chartBar) {
+      const roadmap = document.querySelector("#roadmap");
+      roadmap.dataset.activeGate = chartBar.dataset.chartGate;
+      const gateFilter = document.querySelector("#status-gate-filter");
+      if (gateFilter) gateFilter.value = chartBar.dataset.chartGate;
+      renderStatus(progress, taskStates);
+      return;
+    }
+    const dependencyGate = event.target.closest("#dependency-map [data-gate]");
+    if (dependencyGate) {
+      const roadmap = document.querySelector("#roadmap");
+      roadmap.dataset.activeGate = dependencyGate.dataset.gate;
+      const gateFilter = document.querySelector("#status-gate-filter");
+      if (gateFilter) gateFilter.value = dependencyGate.dataset.gate;
+      renderStatus(progress, taskStates);
+      document.querySelector("#roadmap-title")?.scrollIntoView({ block: "start" });
+      return;
+    }
     const clear = event.target.closest("[data-clear-progress]");
     if (!clear) return;
     if (clear.dataset.confirmed === "true") {
@@ -165,6 +303,37 @@
         clear.dataset.confirmed = "false";
         clear.textContent = "Clear all checkmarks";
       }, 4000);
+    }
+  });
+
+  document.addEventListener("change", event => {
+    const statusSelect = event.target.closest("[data-board-status]");
+    if (!statusSelect) return;
+    const taskId = statusSelect.dataset.boardStatus;
+    const newState = statusSelect.value;
+    if (newState === "done") {
+      progress[taskId] = 1;
+      delete taskStates[taskId];
+      writeProgress(progress);
+      writeTaskStates(taskStates);
+      renderWorkPage(progress);
+      updateProgressUI(progress);
+    } else {
+      delete progress[taskId];
+      taskStates[taskId] = newState;
+      writeProgress(progress);
+      writeTaskStates(taskStates);
+      renderWorkPage(progress);
+      updateProgressUI(progress);
+    }
+    renderStatus(progress, taskStates);
+  });
+  document.querySelector("#status-person-filter")?.addEventListener("change", () => renderStatus(progress, taskStates));
+  document.querySelector("#status-gate-filter")?.addEventListener("change", () => renderStatus(progress, taskStates));
+  document.querySelector("#checkpoint-chart")?.addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-chart-gate]")) {
+      event.preventDefault();
+      event.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     }
   });
 })();

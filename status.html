@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Implementation roadmap, team progress, upcoming work, and project risks for the explainable drug synergy project.">
+  <title>Project status · Drug synergy project</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="top"><span>Drug Synergy Research Project</span><span>Project status · implementation roadmap</span></div>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Project home</a><a href="status.html" aria-current="page">Project status</a><a href="vivek.html">Vivek</a><a href="sabari.html">Sabari</a><a href="visakh.html">Visakh</a><a href="shan.html">Shan</a>
+    </nav>
+    <main>
+      <header class="status-hero">
+        <div>
+          <p class="status-kicker">A shared view for review and coordination</p>
+          <h1>Project status</h1>
+          <p class="lead">Follow the work from data and evaluation setup through explainability, reporting, and final checks. Checkpoints describe the order of implementation; they are not dated deadlines.</p>
+        </div>
+        <div class="status-total" aria-live="polite">
+          <strong data-status-ratio>—</strong>
+          <span>planned tasks checked complete</span>
+          <div class="prog" role="progressbar" aria-label="Project tasks marked complete" aria-valuemin="0" aria-valuemax="24" data-progress-bar><div class="fill" data-progress-fill></div></div>
+        </div>
+      </header>
+      <p class="status-caveat"><b>Status source:</b> completion checkmarks are saved in this browser only. They are not automatically shared with teachers or teammates. Confirm progress with the task owners before using this page as an official status report.</p>
+
+      <section class="section" aria-labelledby="roadmap-title">
+        <h2 id="roadmap-title">Implementation roadmap</h2>
+        <p class="section-intro">Select a checkpoint to see its deliverables and the tasks that support it. Earlier work may unlock later work through team handoffs.</p>
+        <div class="roadmap" id="roadmap" aria-label="Project checkpoints"></div>
+        <div class="checkpoint-detail" id="checkpoint-detail" aria-live="polite"></div>
+      </section>
+
+      <section class="section" aria-labelledby="checkpoint-chart-title">
+        <h2 id="checkpoint-chart-title">Checkpoint completion chart</h2>
+        <p class="section-intro">Compare completed and remaining tasks across the project sequence. Select a checkpoint in the chart to filter the work below.</p>
+        <div class="chart-frame" id="checkpoint-chart"></div>
+      </section>
+
+      <section class="section" aria-labelledby="dependency-title">
+        <h2 id="dependency-title">How the work connects</h2>
+        <p class="section-intro">This is the planned handoff flow, not a live dependency tracker. Use it to see where outputs from one workstream feed the next.</p>
+        <div class="dependency-map" id="dependency-map"></div>
+      </section>
+
+      <section class="section" aria-labelledby="team-status-title">
+        <h2 id="team-status-title">Progress by workstream</h2>
+        <p class="section-intro">Completion counts are grouped by task owner. Open a person’s work page for instructions and detailed deliverables.</p>
+        <div class="status-team" id="status-team"></div>
+      </section>
+
+      <section class="section" aria-labelledby="kanban-title">
+        <h2 id="kanban-title">Team workboard</h2>
+        <p class="section-intro">Move tasks between Planned, In progress, and Blocked as the team confirms their actual state. Marking a task Done also checks it off on the individual work page. These edits are saved in this browser only.</p>
+        <div class="kanban-board" id="kanban-board"></div>
+      </section>
+
+      <section class="section" aria-labelledby="next-work-title">
+        <h2 id="next-work-title">Upcoming work</h2>
+        <p class="section-intro">Incomplete tasks in their planned order. Filter by owner or checkpoint, then expand a task to review its completion criteria and handoff.</p>
+        <div class="status-filters">
+          <label>Workstream
+            <select id="status-person-filter">
+              <option value="all">All workstreams</option>
+              <option value="visakh">Visakh · Data and features</option>
+              <option value="shan">Shan · Modelling and evaluation</option>
+              <option value="vivek">Vivek · Explainability and demo</option>
+              <option value="sabari">Sabari · Report and integration</option>
+            </select>
+          </label>
+          <label>Checkpoint
+            <select id="status-gate-filter"><option value="all">All checkpoints</option></select>
+          </label>
+        </div>
+        <div class="status-tasks" id="status-tasks"></div>
+      </section>
+
+      <section class="rules status-risks" aria-labelledby="watch-title">
+        <h2 id="watch-title">Coordination points to watch</h2>
+        <div class="rg">
+          <div><b>Agree data and model interfaces early</b><p>Feature schema, target, split IDs, and prediction/explanation calls are shared dependencies. Confirm sample inputs and outputs before downstream integration.</p></div>
+          <div><b>Keep evaluation leakage-safe</b><p>Check reversed drug pairs and repeated groups across splits. Preserve a strict split and document what it tests before interpreting model performance.</p></div>
+          <div><b>Use one dataset fallback</b><p>If UniSyn cannot be used, coordinate the agreed O’Neil subset switch so all workstreams use the same source and assumptions.</p></div>
+          <div><b>Freeze before final reporting</b><p>Once results are frozen, prioritize reproducibility, report integration, demo checks, and submission QA over new experiments.</p></div>
+        </div>
+      </section>
+    </main>
+    <footer>Research support and computational screening only; not clinical treatment advice. This page reflects checkmarks stored in the current browser.</footer>
+  </div>
+  <script src="plan.js"></script>
+</body>
+</html>
